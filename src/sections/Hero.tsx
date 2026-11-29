@@ -11,7 +11,9 @@ import { MediaFrame } from '@/components/MediaFrame'
 import { Wordmark } from '@/components/Wordmark'
 import { useContent } from '@/content'
 import { useFinePointer } from '@/hooks/useFinePointer'
+import { useMediaQuery } from '@/hooks/useMediaQuery'
 import { ease, transition } from '@/lib/motion'
+import { cn } from '@/utils/cn'
 
 /* Leggera rotazione e scarto di ogni foto nella pila, come stampe appoggiate. */
 const stackOffsets = [
@@ -27,6 +29,8 @@ export function Hero() {
   const sectionRef = useRef<HTMLElement>(null)
   const finePointer = useFinePointer()
   const reduceMotion = useReducedMotion()
+  // Su telefono la pila di foto non c'è: niente scorrimento automatico.
+  const showStack = useMediaQuery('(min-width: 48rem)')
   const [active, setActive] = useState(0)
   const count = heroPhotos.length
 
@@ -48,12 +52,12 @@ export function Hero() {
     }
   }
 
-  // Touch: scorrimento automatico, disattivato con "riduci movimento".
+  // Tablet touch: scorrimento automatico, disattivato con "riduci movimento".
   useEffect(() => {
-    if (finePointer || reduceMotion) return
+    if (finePointer || reduceMotion || !showStack) return
     const id = window.setInterval(() => setActive((i) => (i + 1) % count), 2600)
     return () => window.clearInterval(id)
-  }, [finePointer, reduceMotion, count])
+  }, [finePointer, reduceMotion, showStack, count])
 
   // Allo scroll la tipografia si alza e la pila si allontana.
   const { scrollYProgress } = useScroll({
@@ -68,33 +72,48 @@ export function Hero() {
       id="top"
       ref={sectionRef}
       onPointerMove={handlePointerMove}
-      className="relative flex min-h-[78svh] flex-col md:min-h-svh overflow-hidden bg-paper px-page pt-24 pb-5 md:pt-28"
+      className="relative flex min-h-svh flex-col overflow-hidden bg-paper px-page pt-24 pb-5 md:pt-28"
       aria-label={`${site.name} — ${ui.tagline}`}
     >
-      <div className="grid-page relative z-20 items-start">
+      {/*
+        Telefono: niente foto, solo tipografia. Il ruolo in grande su quattro righe (nero e
+        grigio, come "What I do"), il sottotitolo a metà dello spazio libero, FAB. in fondo.
+        Da tablet in su resta l'impaginato con la pila di foto.
+      */}
+      <div className="grid-page relative z-20 items-start max-md:flex-1 max-md:grid-rows-[auto_1fr]">
         <motion.p
-          className="col-span-4 text-lead leading-[0.95] font-semibold uppercase md:col-span-3 lg:col-span-4"
+          className="col-span-4 font-semibold uppercase max-md:text-[min(15vw,7.6svh)] max-md:leading-[1.22] max-md:font-extrabold max-md:tracking-[-0.045em] md:col-span-3 md:text-lead md:leading-[0.95] lg:col-span-4"
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ ...transition.base, delay: 0.7 }}
         >
-          {site.role[0]}
-          <br />
-          {site.role[1]}
+          {site.role.map((part, i) => {
+            // Su telefono ogni parte va su due righe: "Content / Creator", "& Graphic / Designer".
+            const split = part.lastIndexOf(' ')
+            return (
+              <span key={part} className={cn('block', i === 1 && 'max-md:text-grey-400')}>
+                <span className="max-md:block">{part.slice(0, split)}</span>{' '}
+                <span className="max-md:block">{part.slice(split + 1)}</span>
+              </span>
+            )
+          })}
         </motion.p>
-        <motion.p
-          className="col-span-2 mt-6 label text-grey-600 md:col-start-5 md:mt-1 lg:col-span-2 lg:col-start-9"
+        <motion.div
+          className="col-span-4 md:col-span-2 md:col-start-5 md:mt-1 lg:col-start-9 max-md:flex max-md:items-start max-md:justify-between max-md:gap-4 max-md:self-center max-md:border-t max-md:border-ink max-md:pt-3"
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           transition={{ ...transition.base, delay: 0.9 }}
         >
-          Selected work,
-          <br />
-          photography
-          <br />& a Japan journal
-        </motion.p>
+          <p className="label text-grey-600 max-md:text-[clamp(0.9375rem,4.6vw,1.3rem)] max-md:leading-[1.35] max-md:font-semibold max-md:text-ink">
+            Selected work,
+            <br />
+            photography
+            <br />& a Japan journal
+          </p>
+          <span className="label text-grey-500 md:hidden">↓ Scroll</span>
+        </motion.div>
         <motion.p
-          className="col-span-2 mt-6 text-right label text-grey-600 md:col-span-1 md:mt-1 lg:col-span-2 lg:col-start-11"
+          className="col-span-2 mt-6 text-right label text-grey-600 max-md:hidden md:col-span-1 md:mt-1 lg:col-span-2 lg:col-start-11"
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           transition={{ ...transition.base, delay: 1 }}
@@ -107,7 +126,7 @@ export function Hero() {
 
       {/* Pila di fotografie in primo piano, sulla B di "FAB.", spostata verso destra (80% su tablet/desktop) */}
       <motion.div
-        className="pointer-events-none absolute bottom-[calc(1.25rem+27vw)] left-[70%] z-20 w-[40vw] md:w-[clamp(9rem,20vw,18rem)] -translate-x-1/2 md:top-[44%] md:bottom-auto md:left-[80%] md:-translate-y-1/2 lg:top-1/2"
+        className="pointer-events-none absolute max-md:hidden bottom-[calc(1.25rem+27vw)] left-[70%] z-20 w-[40vw] md:w-[clamp(9rem,20vw,18rem)] -translate-x-1/2 md:top-[44%] md:bottom-auto md:left-[80%] md:-translate-y-1/2 lg:top-1/2"
         style={{ x: followX, y: followY }}
       >
         <motion.div style={{ y: stackY }} className="relative">
