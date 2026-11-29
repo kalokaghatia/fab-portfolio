@@ -29,7 +29,6 @@ export function ContactCta() {
       document.body.append(field)
       field.select()
       // execCommand è deprecato ma resta l'unico ripiego dove la Clipboard API è bloccata.
-      // eslint-disable-next-line @typescript-eslint/no-deprecated
       setCopied(document.execCommand('copy'))
       field.remove()
     }

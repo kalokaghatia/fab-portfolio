@@ -61,7 +61,8 @@
 
 @layer base {
   html {
-    color-scheme: light;
+    /* "only": il browser non deve scurire il sito da solo quando il telefono è in modalità scura */
+    color-scheme: only light;
     scroll-behavior: smooth;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
