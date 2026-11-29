@@ -2,7 +2,7 @@ import { motion, useScroll, useTransform } from 'motion/react'
 import { useLayoutEffect, useRef, useState } from 'react'
 import { MediaFrame } from '@/components/MediaFrame'
 import { Reveal } from '@/components/Reveal'
-import { frames } from '@/content/site'
+import { useContent } from '@/content'
 import { useMediaQuery } from '@/hooks/useMediaQuery'
 import type { Frame } from '@/types/content'
 
@@ -11,6 +11,7 @@ function pad(n: number) {
 }
 
 export function ThroughMyEyes() {
+  const { frames } = useContent()
   const desktop = useMediaQuery('(min-width: 48rem)')
 
   return (
@@ -64,6 +65,7 @@ function FrameCard({ frame, index }: { frame: Frame; index: number }) {
  * così tutte le foto passano davanti agli occhi prima di proseguire.
  */
 function ScrollStrip() {
+  const { frames } = useContent()
   const ref = useRef<HTMLDivElement>(null)
   const trackRef = useRef<HTMLUListElement>(null)
   const [distance, setDistance] = useState(0)
@@ -98,6 +100,7 @@ function ScrollStrip() {
 
 /** Telefono: nastro da scorrere con il dito, una foto alla volta con aggancio morbido. */
 function SwipeStrip() {
+  const { frames } = useContent()
   return (
     <ul className="mt-14 flex snap-x snap-mandatory gap-4 overflow-x-auto px-page pb-2 [scrollbar-width:none]">
       {frames.map((frame, i) => (

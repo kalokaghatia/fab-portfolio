@@ -1,6 +1,7 @@
 import { AnimatePresence, motion } from 'motion/react'
 import { useEffect, useState } from 'react'
-import { navigation, site } from '@/content/site'
+import { LanguageSwitch } from '@/components/LanguageSwitch'
+import { useContent } from '@/content'
 import { ease, transition } from '@/lib/motion'
 
 /**
@@ -8,6 +9,7 @@ import { ease, transition } from '@/lib/motion'
  * bianche sia su quelle nere senza cambiare colore via JavaScript.
  */
 export function SiteHeader() {
+  const { navigation, site, ui } = useContent()
   const [open, setOpen] = useState(false)
 
   useEffect(() => {
@@ -34,7 +36,7 @@ export function SiteHeader() {
             {site.name}
           </a>
 
-          <nav aria-label="Principale" className="hidden lg:col-span-6 lg:col-start-5 lg:block">
+          <nav aria-label={ui.mainNav} className="hidden lg:col-span-6 lg:col-start-5 lg:block">
             <ul className="flex justify-between label">
               {navigation.map((item) => (
                 <li key={item.href}>
@@ -47,19 +49,25 @@ export function SiteHeader() {
             </ul>
           </nav>
 
-          <p className="hidden text-right label lg:col-span-2 lg:col-start-11 lg:block">
-            Portfolio — ©{site.year}
-          </p>
+          {/* Desktop: la lingua sotto "Portfolio — ©", allineata a destra come il resto */}
+          <div className="hidden flex-col items-end gap-1 lg:col-span-2 lg:col-start-11 lg:flex">
+            <p className="label">Portfolio — ©{site.year}</p>
+            <LanguageSwitch />
+          </div>
 
-          <button
-            type="button"
-            className="col-span-2 col-start-3 justify-self-end label md:col-start-5 lg:hidden"
-            aria-expanded={open}
-            aria-controls="mobile-menu"
-            onClick={() => setOpen(true)}
-          >
-            Menu
-          </button>
+          {/* Telefono e tablet: lingua accanto a Menu */}
+          <div className="col-span-2 col-start-3 flex items-start justify-end gap-5 md:col-start-5 lg:hidden">
+            <LanguageSwitch />
+            <button
+              type="button"
+              className="label"
+              aria-expanded={open}
+              aria-controls="mobile-menu"
+              onClick={() => setOpen(true)}
+            >
+              Menu
+            </button>
+          </div>
         </div>
       </header>
 
@@ -85,7 +93,7 @@ export function SiteHeader() {
               </button>
             </div>
 
-            <nav aria-label="Principale" className="mt-auto">
+            <nav aria-label={ui.mainNav} className="mt-auto">
               <ul>
                 {navigation.map((item, i) => (
                   <li key={item.href} className="overflow-hidden border-t border-grey-700">

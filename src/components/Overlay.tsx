@@ -1,9 +1,10 @@
 import { motion } from 'motion/react'
 import { useEffect, type ReactNode } from 'react'
 import { Glyph } from '@/components/Glyph'
+import { LanguageSwitch } from '@/components/LanguageSwitch'
 import { site } from '@/content/site'
 import { ease } from '@/lib/motion'
-import { navigate, type RouteState } from '@/lib/router'
+import { closeToHome } from '@/lib/router'
 
 interface OverlayProps {
   /** Titolo della scheda del browser mentre la pagina è aperta. */
@@ -22,15 +23,10 @@ interface OverlayProps {
 export function Overlay({ title, labelledBy, toolbar, children }: OverlayProps) {
   // Torna sempre alla homepage: se dal sito si sono aperti più progetti uno dopo l'altro
   // ("Next project"), li chiude tutti insieme; da un link diretto apre la homepage.
-  const close = () => {
-    const state = window.history.state as RouteState | null
-    const depth = state?.fromSite ? (state.depth ?? 1) : 0
-    if (depth > 0) window.history.go(-depth)
-    else navigate('/')
-  }
+  const close = closeToHome
 
   useEffect(() => {
-    const previousTitle = document.title
+    // Il titolo della homepage lo rimette App alla chiusura, nella lingua corrente.
     document.title = title
     const onKey = (event: KeyboardEvent) => {
       if (event.key === 'Escape') close()
@@ -38,7 +34,6 @@ export function Overlay({ title, labelledBy, toolbar, children }: OverlayProps) 
     document.documentElement.style.overflow = 'hidden'
     window.addEventListener('keydown', onKey)
     return () => {
-      document.title = previousTitle
       document.documentElement.style.overflow = ''
       window.removeEventListener('keydown', onKey)
     }
@@ -60,20 +55,23 @@ export function Overlay({ title, labelledBy, toolbar, children }: OverlayProps) 
           <span className="text-xl leading-none font-extrabold tracking-[-0.05em]">
             {site.name}
           </span>
-          <button
-            type="button"
-            onClick={close}
-            className="group flex items-center gap-2 label"
-            autoFocus
-          >
-            Close
-            <span
-              aria-hidden
-              className="text-base transition-transform duration-500 ease-editorial group-hover:rotate-90"
+          <div className="flex items-center gap-6">
+            <LanguageSwitch />
+            <button
+              type="button"
+              onClick={close}
+              className="group flex items-center gap-2 label"
+              autoFocus
             >
-              <Glyph name="close" />
-            </span>
-          </button>
+              Close
+              <span
+                aria-hidden
+                className="text-base transition-transform duration-500 ease-editorial group-hover:rotate-90"
+              >
+                <Glyph name="close" />
+              </span>
+            </button>
+          </div>
         </div>
         {toolbar}
       </div>

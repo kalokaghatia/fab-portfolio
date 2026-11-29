@@ -9,7 +9,7 @@ import {
 import { useEffect, useRef, useState, type PointerEvent } from 'react'
 import { MediaFrame } from '@/components/MediaFrame'
 import { Wordmark } from '@/components/Wordmark'
-import { heroPhotos, site } from '@/content/site'
+import { useContent } from '@/content'
 import { useFinePointer } from '@/hooks/useFinePointer'
 import { ease, transition } from '@/lib/motion'
 
@@ -23,6 +23,7 @@ const stackOffsets = [
 ]
 
 export function Hero() {
+  const { heroPhotos, site, ui } = useContent()
   const sectionRef = useRef<HTMLElement>(null)
   const finePointer = useFinePointer()
   const reduceMotion = useReducedMotion()
@@ -68,7 +69,7 @@ export function Hero() {
       ref={sectionRef}
       onPointerMove={handlePointerMove}
       className="relative flex min-h-[78svh] flex-col md:min-h-svh overflow-hidden bg-paper px-page pt-24 pb-5 md:pt-28"
-      aria-label="FAB. — Content Creator & Graphic Designer"
+      aria-label={`${site.name} — ${ui.tagline}`}
     >
       <div className="grid-page relative z-20 items-start">
         <motion.p

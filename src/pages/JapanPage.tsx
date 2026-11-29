@@ -2,10 +2,12 @@ import { motion } from 'motion/react'
 import { useEffect, useState } from 'react'
 import { MediaFrame } from '@/components/MediaFrame'
 import { Overlay } from '@/components/Overlay'
+import { useLocale } from '@/lib/locale'
 import { japanTitle } from '@/lib/seo'
 import { FadeIn, Reveal } from '@/components/Reveal'
 import { RevealImage } from '@/components/RevealImage'
 import { Glyph } from '@/components/Glyph'
+import { useContent } from '@/content'
 import { japanJournal } from '@/content/site'
 import { ease } from '@/lib/motion'
 import type { JapanCity } from '@/types/content'
@@ -28,7 +30,9 @@ function scrollToStop(id: string) {
  * con un tratto che si disegna ("Next stop"). In chiusura il cibo e "Stay tuned".
  */
 export function JapanPage() {
-  const { cities } = japanJournal
+  const { japanJournal: journal } = useContent()
+  const locale = useLocale()
+  const { cities } = journal
   // -1 = sei ancora all'inizio, prima della prima tappa.
   const [active, setActive] = useState(-1)
 
@@ -61,7 +65,7 @@ export function JapanPage() {
 
   return (
     <Overlay
-      title={japanTitle}
+      title={japanTitle(locale)}
       labelledBy="japan-page-title"
       toolbar={<RouteBar active={active} />}
     >
@@ -88,7 +92,7 @@ export function JapanPage() {
               delay={0.5}
               className="col-span-4 max-w-[30ch] text-lead font-medium md:col-span-3 lg:col-span-5"
             >
-              {japanJournal.intro}
+              {journal.intro}
             </FadeIn>
             {/* L'itinerario scritto per intero, come su un biglietto */}
             <FadeIn delay={0.6} className="col-span-4 md:col-span-3 lg:col-span-6 lg:col-start-7">
@@ -126,8 +130,9 @@ export function JapanPage() {
 
 /** Linea del percorso, fissa sotto la barra in alto: le tappe si riempiono man mano. */
 function RouteBar({ active }: { active: number }) {
+  const { ui } = useContent()
   return (
-    <nav aria-label="Journey" className="border-b border-grey-200 px-page pb-3">
+    <nav aria-label={ui.journey} className="border-b border-grey-200 px-page pb-3">
       <ol className="flex items-center">
         {stops.map((stop, i) => (
           <li key={stop.id} className={cn('flex items-center', i < stops.length - 1 && 'flex-1')}>
@@ -263,6 +268,7 @@ function CityStop({ city, index }: { city: JapanCity; index: number }) {
 
 /** Chiusura su fondo nero: il prossimo viaggio è in arrivo. */
 function StayTuned() {
+  const { japanJournal: journal } = useContent()
   return (
     <section
       aria-labelledby="stay-tuned-title"
@@ -280,7 +286,7 @@ function StayTuned() {
         <Reveal delay={0.08}>tuned.</Reveal>
       </h2>
       <FadeIn className="mt-10 flex items-end justify-between gap-6">
-        <p className="max-w-[28ch] text-lead font-medium text-grey-300">{japanJournal.stayTuned}</p>
+        <p className="max-w-[28ch] text-lead font-medium text-grey-300">{journal.stayTuned}</p>
         <p lang="ja" aria-hidden className="font-jp text-title leading-none font-bold">
           続く
         </p>

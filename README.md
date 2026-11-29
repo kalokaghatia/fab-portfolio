@@ -57,16 +57,34 @@ Build statica compatibile con Netlify e Vercel (rilevamento automatico di Vite):
 - comando di build: `npm run build`
 - cartella di output: `dist`
 
+## Lingue
+
+Il sito è in inglese (alla radice: `/`, `/work/pariani`, `/japan`) e in italiano (con il
+prefisso `/it`: `/it`, `/it/work/pariani`, `/it/japan`). Il selettore EN / IT nell'header e
+nelle pagine dei progetti porta alla stessa pagina nell'altra lingua, senza ricaricare.
+
+- Testi inglesi: `src/content/site.ts`. Testi italiani: `src/content/it.ts`, con la stessa
+  struttura (progetti per slug, immagini nello stesso ordine). Dove manca una traduzione
+  resta l'inglese.
+- Titoli di sezione, etichette e pulsanti restano in inglese in entrambe le lingue: fanno
+  parte del design.
+- I componenti leggono i testi con `useContent()` (`src/content/index.ts`); i link interni
+  (`PageLink`) seguono da soli la lingua della pagina.
+- Chi apre direttamente un progetto vede solo il progetto: la homepage si genera quando lo
+  chiude. Così ogni pagina contiene solo il proprio testo, anche per i motori di ricerca.
+
 ## Pre-rendering e SEO
 
-Dopo la build, `scripts/prerender.mjs` genera l'HTML completo di ogni pagina (homepage,
-`/japan`, un file per progetto in `dist/work/`) con titolo, descrizione e anteprima presi da
+Dopo la build, `scripts/prerender.mjs` genera l'HTML completo di ogni pagina in entrambe le
+lingue (homepage, `/japan`, un file per progetto in `dist/work/` e `dist/it/work/`), con
+`<html lang>`, link `hreflang` reciproci, titolo, descrizione e anteprima presi da
 `src/lib/seo.ts`. Motori di ricerca, assistenti AI e anteprime dei link leggono così il
 contenuto senza eseguire JavaScript; nel browser React riprende la pagina (`hydrateRoot`).
 Un progetto nuovo aggiunto in `src/content/site.ts` ottiene la sua pagina in automatico.
 
 Le pagine sono file `.html` (es. `dist/work/pariani.html`): Vercel le serve senza estensione
 grazie a `cleanUrls` in `vercel.json`, Netlify lo fa da sé. In locale `npm run preview` le mostra.
+Ogni indirizzo che non esiste riceve `dist/404.html` (pagina statica bilingue, da non indicizzare).
 
 Sempre da `src/lib/seo.ts`, lo script genera anche:
 

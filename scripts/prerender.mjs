@@ -35,6 +35,8 @@ const escape = (value) =>
     .replaceAll('<', '&lt;')
     .replaceAll('>', '&gt;')
 
+const ogLocale = { en: 'en_US', it: 'it_IT' }
+
 function headFor(meta, base) {
   const url = base ? `${base}${meta.path}` : ''
   const image = /^https?:/.test(meta.image.src) ? meta.image.src : `${base}${meta.image.src}`
@@ -42,8 +44,22 @@ function headFor(meta, base) {
     `<title>${escape(meta.title)}</title>`,
     `<meta name="description" content="${escape(meta.description)}" />`,
     url && `<link rel="canonical" href="${escape(url)}" />`,
+    // La stessa pagina nelle altre lingue: Google mostra a ognuno quella giusta.
+    ...(base
+      ? [
+          ...Object.entries(meta.alternates).map(
+            ([locale, path]) =>
+              `<link rel="alternate" hreflang="${locale}" href="${escape(base + path)}" />`,
+          ),
+          `<link rel="alternate" hreflang="x-default" href="${escape(base + meta.alternates.en)}" />`,
+        ]
+      : []),
     `<meta property="og:type" content="${meta.type}" />`,
     `<meta property="og:site_name" content="FAB." />`,
+    `<meta property="og:locale" content="${ogLocale[meta.locale]}" />`,
+    ...Object.keys(meta.alternates)
+      .filter((locale) => locale !== meta.locale)
+      .map((locale) => `<meta property="og:locale:alternate" content="${ogLocale[locale]}" />`),
     `<meta property="og:title" content="${escape(meta.title)}" />`,
     `<meta property="og:description" content="${escape(meta.description)}" />`,
     url && `<meta property="og:url" content="${escape(url)}" />`,
@@ -82,20 +98,34 @@ if (!isTemplate(template)) {
   throw new Error('index.html: mancano il blocco <!-- seo --> o <div id="root"></div>')
 }
 
-const { render, pageMetas, structuredData, sitemapXml, robotsTxt, llmsTxt } = await import(
-  pathToFileURL(server).href
-)
+const { render, renderNotFound, pageMetas, structuredData, sitemapXml, robotsTxt, llmsTxt } =
+  await import(pathToFileURL(server).href)
 const base = siteUrl()
 
 const pages = pageMetas()
 for (const meta of pages) {
   const html = template
+    .replace(/<html lang="[^"]*">/, `<html lang="${meta.locale}">`)
     .replace(seoBlock, () => headFor(meta, base))
     .replace('<div id="root"></div>', () => `<div id="root">${render(meta.path)}</div>`)
   const file = fileFor(meta.path)
   await mkdir(dirname(file), { recursive: true })
   await writeFile(file, html)
 }
+
+/*
+ * Pagina 404 (Vercel la mostra per ogni indirizzo che non esiste): HTML statico,
+ * senza JavaScript e da non indicizzare.
+ */
+const notFound = template
+  .replace(
+    seoBlock,
+    '<title>Page not found — FAB.</title>\n    <meta name="robots" content="noindex" />',
+  )
+  .replace(/\s*<script type="module"[^>]*><\/script>/g, '')
+  .replace(/\s*<link rel="modulepreload"[^>]*>/g, '')
+  .replace('<div id="root"></div>', () => `<div id="root">${renderNotFound()}</div>`)
+await writeFile(join(dist, '404.html'), notFound)
 
 /*
  * File per motori di ricerca e assistenti AI. La sitemap vuole indirizzi completi:

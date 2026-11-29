@@ -1,5 +1,5 @@
 import { motion } from 'motion/react'
-import { site } from '@/content/site'
+import { useContent } from '@/content'
 import { ease } from '@/lib/motion'
 
 /*
@@ -20,6 +20,7 @@ interface WordmarkProps {
 }
 
 export function Wordmark({ as = 'p', animated = false }: WordmarkProps) {
+  const { site, ui } = useContent()
   const Tag = as
   const letters = site.name.split('')
 
@@ -32,7 +33,7 @@ export function Wordmark({ as = 'p', animated = false }: WordmarkProps) {
         */}
         {as === 'h1' && (
           <span className="sr-only">
-            {site.name} — {site.person}, {site.role.join(' ')}
+            {site.name} — {ui.tagline}
           </span>
         )}
         {letters.map((letter, i) => (

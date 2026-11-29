@@ -2,7 +2,7 @@ import { PageLink } from '@/components/PageLink'
 import { FadeIn, Reveal } from '@/components/Reveal'
 import { RevealImage } from '@/components/RevealImage'
 import { Glyph } from '@/components/Glyph'
-import { japanJournal } from '@/content/site'
+import { useContent } from '@/content'
 import { cityPath, japanPath } from '@/lib/router'
 import { cn } from '@/utils/cn'
 
@@ -31,6 +31,7 @@ function Caption({ label, i }: { label: string; i: number }) {
  * Ogni elemento apre la pagina completa del journal.
  */
 export function JapanTeaser() {
+  const { japanJournal, ui } = useContent()
   const { cover, cities, diary } = japanJournal
 
   return (
@@ -42,7 +43,7 @@ export function JapanTeaser() {
         </span>
       </div>
 
-      <PageLink to={japanPath} className="mt-2 block" aria-label="Open the Japan Journal">
+      <PageLink to={japanPath} className="mt-2 block" aria-label={ui.openJournal}>
         <div className="relative">
           <RevealImage
             media={cover}

@@ -4,7 +4,8 @@ import { Overlay } from '@/components/Overlay'
 import { ProjectLink } from '@/components/ProjectLink'
 import { FadeIn, Reveal } from '@/components/Reveal'
 import { Glyph } from '@/components/Glyph'
-import { projects } from '@/content/site'
+import { useContent } from '@/content'
+import { useLocale } from '@/lib/locale'
 import { ease } from '@/lib/motion'
 import { projectTitle } from '@/lib/seo'
 import type { Media, Project } from '@/types/content'
@@ -20,6 +21,8 @@ function pad(n: number) {
  * davanti al numero del progetto, la scheda tecnica e il racconto, poi le immagini.
  */
 export function ProjectPage({ project }: { project: Project }) {
+  const { projects, ui } = useContent()
+  const locale = useLocale()
   const position = projects.findIndex((p) => p.slug === project.slug)
   const next = projects[(position + 1) % projects.length]
   const details = [
@@ -31,7 +34,7 @@ export function ProjectPage({ project }: { project: Project }) {
   const [lead, ...paragraphs] = project.description
 
   return (
-    <Overlay title={projectTitle(project.title)} labelledBy="project-title">
+    <Overlay title={projectTitle(project, locale)} labelledBy="project-title">
       <article className="pb-section">
         <header className="px-page">
           <div className="mt-6 flex items-baseline justify-between border-t border-ink pt-4 label">
@@ -57,10 +60,7 @@ export function ProjectPage({ project }: { project: Project }) {
         <CoverStage project={project} number={pad(position + 1)} />
 
         {/* Scheda tecnica a sinistra, racconto a destra */}
-        <section
-          aria-label="About the project"
-          className="mt-16 grid-page gap-y-12 px-page md:mt-24"
-        >
+        <section aria-label={ui.aboutProject} className="mt-16 grid-page gap-y-12 px-page md:mt-24">
           <FadeIn className="col-span-4 md:col-span-2 lg:col-span-4">
             <p className="label text-grey-500">(About)</p>
             <dl className="mt-6 border-t border-ink">
@@ -131,7 +131,7 @@ export function ProjectPage({ project }: { project: Project }) {
             <ProjectLink
               slug={next.slug}
               className="group mt-section block border-t border-ink pt-4"
-              aria-label={`Next project: ${next.title}`}
+              aria-label={ui.nextProject(next.title)}
             >
               <span className="flex justify-between label">
                 <span>Next project</span>

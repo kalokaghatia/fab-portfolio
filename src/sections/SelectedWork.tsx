@@ -4,7 +4,7 @@ import { MediaFrame } from '@/components/MediaFrame'
 import { ProjectLink } from '@/components/ProjectLink'
 import { Reveal } from '@/components/Reveal'
 import { Glyph } from '@/components/Glyph'
-import { projectCategories, projects } from '@/content/site'
+import { useContent } from '@/content'
 import { useMediaQuery } from '@/hooks/useMediaQuery'
 import { ease } from '@/lib/motion'
 import { inCategory, type Project, type ProjectCategory } from '@/types/content'
@@ -27,6 +27,7 @@ function pad(n: number) {
 }
 
 export function SelectedWork() {
+  const { projectCategories, projects, ui } = useContent()
   const [filter, setFilter] = useState<'All' | ProjectCategory>('All')
   const visible = filter === 'All' ? projects : projects.filter((p) => inCategory(p, filter))
   const desktop = useMediaQuery('(min-width: 48rem)')
@@ -53,7 +54,7 @@ export function SelectedWork() {
 
           <div
             role="group"
-            aria-label="Filtra per categoria"
+            aria-label={ui.filterByCategory}
             className="mt-8 flex flex-wrap gap-x-5 gap-y-1 md:absolute md:bottom-[0.4rem] md:left-0 md:mt-0 md:grid md:grid-cols-2 md:gap-x-8 lg:flex lg:flex-col"
           >
             {projectCategories.map((category) => {
@@ -110,6 +111,7 @@ export function SelectedWork() {
  * o trascinare la barra in basso. Dietro, la parola WORK in nero scorre più lenta.
  */
 function HorizontalGallery({ projects }: { projects: Project[] }) {
+  const { ui } = useContent()
   const scrollerRef = useRef<HTMLDivElement>(null)
   const barRef = useRef<HTMLDivElement>(null)
   const [visible, setVisible] = useState(1)
@@ -212,7 +214,7 @@ function HorizontalGallery({ projects }: { projects: Project[] }) {
         <div
           ref={barRef}
           role="group"
-          aria-label="Projects"
+          aria-label={ui.projectsList}
           onPointerDown={onBarDown}
           onPointerMove={onBarMove}
           className="relative flex h-6 flex-1 cursor-pointer items-center touch-none"
@@ -230,7 +232,7 @@ function HorizontalGallery({ projects }: { projects: Project[] }) {
               key={direction}
               type="button"
               onClick={() => step(direction)}
-              aria-label={direction === -1 ? 'Previous projects' : 'Next projects'}
+              aria-label={direction === -1 ? ui.previousProjects : ui.nextProjects}
               className="grid size-11 place-items-center rounded-full border border-ink bg-paper text-base transition-colors duration-300 hover:bg-ink hover:text-paper"
             >
               <Glyph name={direction === -1 ? 'arrow-left' : 'arrow-right'} />

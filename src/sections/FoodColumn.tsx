@@ -3,7 +3,7 @@ import { useId } from 'react'
 import { Eye } from '@/components/Eye'
 import { MediaFrame } from '@/components/MediaFrame'
 import { FadeIn, Reveal } from '@/components/Reveal'
-import { foodColumn } from '@/content/site'
+import { useContent } from '@/content'
 import type { Media } from '@/types/content'
 import { cn } from '@/utils/cn'
 
@@ -13,6 +13,7 @@ import { cn } from '@/utils/cn'
  * il badge rotante di @lefoodgirlss e le foto su due nastri che scorrono all'infinito.
  */
 export function FoodColumn() {
+  const { foodColumn } = useContent()
   const half = Math.ceil(foodColumn.photos.length / 2)
 
   return (
@@ -66,12 +67,15 @@ export function FoodColumn() {
           <InstagramBadge />
         </div>
 
-        {/* La frase-manifesto, poi le foto parlano da sole */}
-        <div className="mt-20 flex flex-col gap-4 border-t border-paper/20 pt-6 md:mt-28 md:flex-row md:items-end md:justify-between">
+        {/* La frase-manifesto e, subito sotto, la risposta: le foto parlano da sole */}
+        <div className="mt-20 border-t border-paper/20 pt-6 md:mt-28">
           <p className="max-w-[18ch] text-[clamp(2rem,1rem+3.6vw,4.75rem)] leading-[0.95] font-bold tracking-[-0.045em]">
             <Reveal>{foodColumn.statement}</Reveal>
           </p>
-          <FadeIn delay={0.2} className="label text-grey-400 md:text-right">
+          <FadeIn
+            delay={0.2}
+            className="mt-5 text-[clamp(0.9375rem,0.8rem+0.55vw,1.25rem)] leading-snug font-medium tracking-[0.04em] text-grey-400 uppercase md:mt-6"
+          >
             {foodColumn.aside}
           </FadeIn>
         </div>
@@ -89,6 +93,7 @@ export function FoodColumn() {
 
 /** Badge circolare con il nome della pagina che gira piano; al centro il logo di Instagram. */
 function InstagramBadge() {
+  const { foodColumn, ui } = useContent()
   const { handle, href } = foodColumn.instagram
   const text = `follow ${handle} · asian food · `
 
@@ -97,7 +102,7 @@ function InstagramBadge() {
       href={href}
       target="_blank"
       rel="noreferrer"
-      aria-label={`Follow ${handle} on Instagram`}
+      aria-label={ui.followOnInstagram(handle)}
       className="group relative col-span-2 col-start-3 aspect-square w-full max-w-44 justify-self-end md:col-span-2 md:col-start-5 lg:col-span-3 lg:col-start-10 lg:max-w-52"
     >
       <motion.svg
