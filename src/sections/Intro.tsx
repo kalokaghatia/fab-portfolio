@@ -2,8 +2,18 @@ import { motion } from 'motion/react'
 import { FadeIn, Reveal } from '@/components/Reveal'
 import { RevealImage } from '@/components/RevealImage'
 import { Glyph } from '@/components/Glyph'
-import { contact, intro, portrait } from '@/content/site'
+import { contact, intro, portrait, profile } from '@/content/site'
 import { cn } from '@/utils/cn'
+
+const profileDetails = [
+  {
+    label: 'Based in',
+    value: `${profile.location.city}, ${profile.location.country}${profile.remote ? ' · Remote' : ''}`,
+  },
+  { label: 'Services', value: profile.services.join(', ') },
+  { label: 'Available for', value: profile.availability.join(' & ') },
+  { label: 'Languages', value: profile.languages.map((l) => l.name).join(', ') },
+]
 
 /**
  * About: impaginato a due colonne allineate in alto, come una scheda di rivista.
@@ -69,6 +79,18 @@ export function Intro() {
                   </li>
                 ))}
               </ul>
+            </FadeIn>
+
+            {/* Scheda professionale: dove, cosa, per chi e in che lingue */}
+            <FadeIn delay={0.3} className="mt-12 md:mt-14">
+              <dl className="grid border-t border-ink sm:grid-cols-2 sm:gap-x-6">
+                {profileDetails.map((detail) => (
+                  <div key={detail.label} className="border-b border-grey-200 py-3">
+                    <dt className="label text-grey-500">{detail.label}</dt>
+                    <dd className="mt-1 font-medium">{detail.value}</dd>
+                  </div>
+                ))}
+              </dl>
             </FadeIn>
 
             <FadeIn

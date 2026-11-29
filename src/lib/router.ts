@@ -15,6 +15,21 @@ export interface RouteState {
 
 const listeners = new Set<() => void>()
 
+/** Percorso usato durante il pre-rendering, quando `window` non esiste. */
+let serverPathname = '/'
+
+export function setServerPathname(pathname: string) {
+  serverPathname = pathname
+}
+
+/**
+ * Percorso corrente. Nel browser è quello dell'indirizzo (anche durante l'idratazione,
+ * così combacia con l'HTML pre-generato di quella pagina); in build è quello impostato.
+ */
+export function currentPathname() {
+  return typeof window === 'undefined' ? serverPathname : window.location.pathname
+}
+
 export function subscribeToRoute(onChange: () => void) {
   listeners.add(onChange)
   window.addEventListener('popstate', onChange)

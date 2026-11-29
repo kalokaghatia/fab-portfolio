@@ -4,8 +4,9 @@ import { Overlay } from '@/components/Overlay'
 import { ProjectLink } from '@/components/ProjectLink'
 import { FadeIn, Reveal } from '@/components/Reveal'
 import { Glyph } from '@/components/Glyph'
-import { projects, site } from '@/content/site'
+import { projects } from '@/content/site'
 import { ease } from '@/lib/motion'
+import { projectTitle } from '@/lib/seo'
 import type { Media, Project } from '@/types/content'
 import { cn } from '@/utils/cn'
 
@@ -30,7 +31,7 @@ export function ProjectPage({ project }: { project: Project }) {
   const [lead, ...paragraphs] = project.description
 
   return (
-    <Overlay title={`${project.title} — ${site.name}`} labelledBy="project-title">
+    <Overlay title={projectTitle(project.title)} labelledBy="project-title">
       <article className="pb-section">
         <header className="px-page">
           <div className="mt-6 flex items-baseline justify-between border-t border-ink pt-4 label">

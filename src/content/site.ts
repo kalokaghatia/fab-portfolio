@@ -111,6 +111,8 @@ function image({ src, w, h, srcset }: { src: string; w: number; h: number; srcse
 
 export const site = {
   name: 'FAB.',
+  /** Nome e cognome: usato da motori di ricerca e assistenti AI per sapere chi è FAB. */
+  person: 'Fabiana Ruotolo',
   role: ['Content Creator', '& Graphic Designer'],
   year: new Date().getFullYear(),
 } as const
@@ -158,6 +160,28 @@ export const intro = {
   note: 'Photography, design and a long-running love for Japan shape the way I work.',
   disciplines: ['Content Creation', 'Graphic Design', 'Art Direction', 'Photography'],
   marquee: ['Content', 'Design', 'Photography', 'Japan', 'Travel'],
+}
+
+/**
+ * Scheda professionale: compare nella sezione About e nei dati per Google e gli
+ * assistenti AI (src/lib/seo.ts), che la usano per rispondere a domande come
+ * "graphic designer a Torino".
+ */
+export const profile = {
+  location: { city: 'Turin', country: 'Italy', countryCode: 'IT' },
+  /** Lavora anche a distanza, fuori da Torino. */
+  remote: true,
+  services: [
+    'Brand identity & logo design',
+    'Packaging design',
+    'Editorial & print design',
+    'Social media content & photography',
+  ],
+  availability: ['Freelance projects', 'Collaborations with agencies and studios'],
+  languages: [
+    { name: 'Italian', code: 'it' },
+    { name: 'English', code: 'en' },
+  ],
 }
 
 export const heroPhotos: Media[] = [

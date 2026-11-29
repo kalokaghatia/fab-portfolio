@@ -25,7 +25,16 @@ export function Wordmark({ as = 'p', animated = false }: WordmarkProps) {
 
   return (
     <div className="@container">
-      <Tag className={wordmarkClass} aria-label={site.name}>
+      <Tag className={wordmarkClass} aria-label={as === 'h1' ? undefined : site.name}>
+        {/*
+          Come titolo principale della pagina, per motori di ricerca, assistenti AI e lettori
+          di schermo dice chi è FAB.: il nome completo e il mestiere. A vista resta il logo.
+        */}
+        {as === 'h1' && (
+          <span className="sr-only">
+            {site.name} — {site.person}, {site.role.join(' ')}
+          </span>
+        )}
         {letters.map((letter, i) => (
           <span key={`${letter}-${i}`} aria-hidden className={`block ${verticalMask}`}>
             {animated ? (

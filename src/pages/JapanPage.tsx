@@ -2,10 +2,11 @@ import { motion } from 'motion/react'
 import { useEffect, useState } from 'react'
 import { MediaFrame } from '@/components/MediaFrame'
 import { Overlay } from '@/components/Overlay'
+import { japanTitle } from '@/lib/seo'
 import { FadeIn, Reveal } from '@/components/Reveal'
 import { RevealImage } from '@/components/RevealImage'
 import { Glyph } from '@/components/Glyph'
-import { japanJournal, site } from '@/content/site'
+import { japanJournal } from '@/content/site'
 import { ease } from '@/lib/motion'
 import type { JapanCity } from '@/types/content'
 import { cn } from '@/utils/cn'
@@ -60,7 +61,7 @@ export function JapanPage() {
 
   return (
     <Overlay
-      title={`Japan Journal — ${site.name}`}
+      title={japanTitle}
       labelledBy="japan-page-title"
       toolbar={<RouteBar active={active} />}
     >
