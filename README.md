@@ -4,7 +4,7 @@ Base per un sito vetrina: React 19, TypeScript (strict), Vite, Tailwind CSS 4.
 
 ## Requisiti
 
-- Node.js `^20.19.0 || >=22.12.0` (consigliata la LTS indicata in `.nvmrc`)
+- Node.js `^22.22.2 || ^24.15.0 || >=26.0.0` (consigliata la 24, indicata in `.nvmrc`): con versioni precedenti i test non partono, perché jsdom richiede queste versioni
 - npm
 
 ## Script
@@ -42,6 +42,10 @@ Sistema visivo: vedi `DESIGN.md`. Alias `@/` → `src/`.
 ## Variabili d'ambiente
 
 Copia `.env.example` in `.env.local`. Solo le variabili `VITE_*` arrivano al browser: non inserire segreti.
+
+`VITE_SITE_URL` (es. `https://www.esempio.it`) serve in build a dare l'indirizzo completo
+all'immagine di anteprima (`og:image`) e ad aggiungere `og:url`. Se manca, su Vercel e
+Netlify si usa l'indirizzo di produzione che forniscono loro; un indirizzo localhost viene ignorato.
 
 ## Deploy
 
