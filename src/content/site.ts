@@ -144,7 +144,8 @@ export const contact = {
   /** Il blocco contatti è una carta d'imbarco: matrice con francobollo e tratta. */
   ticket: {
     number: 'No. 06',
-    route: { from: 'Tokyo', to: 'Fab' },
+    /** code: sigla da aeroporto, mostrata in grande sul biglietto verticale (telefono). */
+    route: { from: 'Tokyo', to: 'Fab', fromCode: 'TYO', toCode: 'FAB' },
     stamp: { ...image(fujiStampImg), alt: '', aspect: 'square' } satisfies Media,
   },
 }

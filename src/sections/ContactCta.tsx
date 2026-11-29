@@ -34,6 +34,25 @@ export function ContactCta() {
     }
   }
 
+  // Lo stesso pulsante sta in due posti: nella matrice su telefono, accanto ai social da tablet in su.
+  const copyButton = (className: string) =>
+    contact.email && (
+      <button
+        type="button"
+        onClick={() => void copyEmail()}
+        className={`shrink-0 border border-ink bg-paper px-3 py-2 label normal-case transition-colors duration-300 hover:bg-ink hover:text-paper ${className}`}
+        aria-live="polite"
+      >
+        {copied ? (
+          <>
+            Copied <Glyph name="check" />
+          </>
+        ) : (
+          'Copy email'
+        )}
+      </button>
+    )
+
   return (
     <section
       id="contact"
@@ -44,9 +63,9 @@ export function ContactCta() {
         <p className="col-span-4 label text-grey-400 md:col-span-2">(06) Contact</p>
         <h2
           id="contact-title"
-          // Il titolo resta su due righe e non supera il 15% dell'altezza schermo:
-          // così contatti e footer ci stanno interi
-          className="col-span-4 text-display font-extrabold uppercase [font-size:min(var(--text-display),15svh,10.5vw)] md:col-span-6 lg:col-span-12"
+          // Su telefono va su tre righe (Have / something / in mind?) e riempie la larghezza;
+          // da tablet in su resta su due righe e non supera il 15% dell'altezza schermo
+          className="col-span-4 text-display font-extrabold uppercase [font-size:min(16.5vw,11svh)] md:col-span-6 md:[font-size:min(var(--text-display),15svh,10.5vw)] lg:col-span-12"
         >
           <Reveal>Have something</Reveal>
           <Reveal delay={0.08}>in mind?</Reveal>
@@ -54,12 +73,14 @@ export function ContactCta() {
       </div>
 
       {/*
-        Carta d'imbarco: a sinistra la matrice da strappare con il francobollo del Fuji,
-        a destra il biglietto con le linee ondulate di sicurezza, l'email e i social.
+        Carta d'imbarco. Da tablet in su: a sinistra la matrice da strappare con il francobollo
+        del Fuji, a destra il biglietto con le linee ondulate, l'email e i social.
+        Su telefono diventa verticale: in alto la tratta TYO → FAB in grande, poi email e
+        social, in fondo la matrice con francobollo, numero del biglietto e "Copy email".
       */}
-      <FadeIn className="mt-auto flex pt-[clamp(1rem,3svh,3rem)] text-ink">
-        <div className="flex w-[clamp(6.5rem,20vw,9.5rem)] shrink-0 flex-col gap-[clamp(0.5rem,1.5svh,0.75rem)] rounded-l-lg border-r-2 border-dashed border-grey-300 bg-paper p-[clamp(0.625rem,2svh,1rem)]">
-          <div className="stamp w-full max-w-[clamp(4.5rem,13svh,6.5rem)]">
+      <FadeIn className="mt-auto flex min-h-[clamp(15rem,40svh,24rem)] flex-col pt-[clamp(1rem,3svh,3rem)] text-ink md:min-h-[clamp(13rem,34svh,20rem)] md:flex-row">
+        <div className="order-last flex shrink-0 items-center gap-3 rounded-b-lg border-t-2 border-dashed border-grey-300 bg-paper p-3 short:gap-2 short:p-2 md:order-none md:w-[clamp(6.5rem,20vw,9.5rem)] md:flex-col md:items-stretch md:justify-between md:gap-[clamp(0.5rem,1.5svh,0.75rem)] md:rounded-l-lg md:rounded-br-none md:border-t-0 md:border-r-2 md:p-[clamp(0.625rem,2svh,1rem)]">
+          <div className="stamp w-16 shrink-0 short:w-12 md:w-full md:max-w-[clamp(4.5rem,13svh,6.5rem)]">
             <img
               src={ticket.stamp.src}
               srcSet={ticket.stamp.srcSet}
@@ -72,15 +93,17 @@ export function ContactCta() {
               className="block h-auto w-full"
             />
           </div>
-          <p className="label text-grey-500">
+          <p className="flex-1 label text-grey-500 md:flex-none">
             <span className="whitespace-nowrap">Ticket {ticket.number}</span>
             <span className="mt-1 flex items-center gap-1">
               {ticket.route.from} <Glyph name="arrow-right" /> {ticket.route.to}
             </span>
           </p>
+          {/* Su telefono "Copy email" sta nella matrice, in fondo al biglietto */}
+          {copyButton('md:hidden')}
         </div>
 
-        <div className="relative flex min-w-0 flex-1 flex-col overflow-hidden rounded-r-lg bg-paper p-[clamp(0.75rem,2.5svh,1.5rem)] @container">
+        <div className="relative flex min-w-0 flex-1 flex-col overflow-hidden rounded-t-lg bg-paper p-[clamp(0.75rem,2.5svh,1.5rem)] @container md:rounded-tl-none md:rounded-r-lg">
           {/* Linee ondulate da tre centri, calcolate una volta sola: vedi src/assets/ticket-waves.svg */}
           <img
             src={wavesUrl}
@@ -97,10 +120,29 @@ export function ContactCta() {
             </span>
           </div>
 
+          {/* Solo su telefono: la tratta in grande, come sulle carte d'imbarco vere */}
+          <div className="relative mt-4 flex items-end justify-between short:mt-2 md:hidden">
+            <p>
+              <span className="block label text-grey-500 short:hidden">From</span>
+              <span className="block text-[length:min(4.5rem,19cqi)] leading-[0.85] font-extrabold tracking-[-0.06em] short:text-[length:min(3rem,14cqi)]">
+                {ticket.route.fromCode}
+              </span>
+            </p>
+            <span aria-hidden className="pb-[0.4em] text-2xl">
+              <Glyph name="arrow-right" strokeWidth={1.25} />
+            </span>
+            <p className="text-right">
+              <span className="block label text-grey-500 short:hidden">To</span>
+              <span className="block text-[length:min(4.5rem,19cqi)] leading-[0.85] font-extrabold tracking-[-0.06em] short:text-[length:min(3rem,14cqi)]">
+                {ticket.route.toCode}
+              </span>
+            </p>
+          </div>
+
           {contact.email ? (
             <a
               href={`mailto:${contact.email}`}
-              className="group relative mt-auto flex items-end gap-[0.3em] pt-[clamp(0.5rem,3svh,3rem)] text-[length:min(2.5rem,8cqi)] leading-[0.95] font-extrabold tracking-[-0.045em] whitespace-nowrap"
+              className="group relative mt-auto flex items-end gap-[0.3em] pt-[clamp(0.5rem,3svh,3rem)] short:pt-2 text-[length:min(2.5rem,8cqi)] leading-[0.95] font-extrabold tracking-[-0.045em] whitespace-nowrap"
             >
               {/* L'email sta sempre su una riga: la misura segue la larghezza del biglietto */}
               <span className="bg-[linear-gradient(currentColor,currentColor)] bg-[length:0%_0.06em] bg-bottom-left bg-no-repeat pb-[0.05em] transition-[background-size] duration-700 ease-editorial group-hover:bg-[length:100%_0.06em]">
@@ -134,7 +176,9 @@ export function ContactCta() {
                         <Glyph name={social.icon} strokeWidth={1.5} className="text-base" />
                       )}
                       {social.label}
-                      {social.handle && <span className="normal-case">{social.handle}</span>}
+                      {social.handle && (
+                        <span className="normal-case short:hidden">{social.handle}</span>
+                      )}
                       <span
                         aria-hidden
                         className="transition-transform duration-500 ease-editorial group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
@@ -150,22 +194,7 @@ export function ContactCta() {
                 ),
               )}
             </ul>
-            {contact.email && (
-              <button
-                type="button"
-                onClick={() => void copyEmail()}
-                className="ml-auto border border-ink bg-paper px-3 py-2 transition-colors duration-300 hover:bg-ink hover:text-paper"
-                aria-live="polite"
-              >
-                {copied ? (
-                  <>
-                    Copied <Glyph name="check" />
-                  </>
-                ) : (
-                  'Copy email'
-                )}
-              </button>
-            )}
+            {copyButton('ml-auto hidden md:block')}
           </div>
         </div>
       </FadeIn>

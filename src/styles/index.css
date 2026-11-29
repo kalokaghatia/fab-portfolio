@@ -59,6 +59,12 @@
   }
 }
 
+/*
+ * short: telefono con schermo basso (es. iPhone SE). Serve a compattare il biglietto dei
+ * contatti, così contatti e footer stanno ancora in un'altezza schermo.
+ */
+@custom-variant short (@media (max-width: 47.999rem) and (max-height: 46rem));
+
 @layer base {
   html {
     /* "only": il browser non deve scurire il sito da solo quando il telefono è in modalità scura */
