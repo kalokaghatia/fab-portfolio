@@ -36,10 +36,6 @@ export interface Ui {
   openJournal: string
   aboutProject: string
   journey: string
-  /** "Remote" accanto alla città, nella scheda della sezione About. */
-  remote: string
-  /** Congiunzione per gli elenchi brevi ("Freelance projects & collaborations"). */
-  and: string
   followOnInstagram: (handle: string) => string
   nextProject: (title: string) => string
 }
@@ -55,8 +51,6 @@ const uiEn: Ui = {
   openJournal: 'Open the Japan Journal',
   aboutProject: 'About the project',
   journey: 'Journey',
-  remote: 'Remote',
-  and: ' & ',
   followOnInstagram: (handle) => `Follow ${handle} on Instagram`,
   nextProject: (title) => `Next project: ${title}`,
 }

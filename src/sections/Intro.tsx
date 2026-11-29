@@ -2,7 +2,7 @@ import { motion } from 'motion/react'
 import { FadeIn, Reveal } from '@/components/Reveal'
 import { RevealImage } from '@/components/RevealImage'
 import { Glyph } from '@/components/Glyph'
-import { useContent, type Content } from '@/content'
+import { useContent } from '@/content'
 import { cn } from '@/utils/cn'
 
 /**
@@ -10,22 +10,8 @@ import { cn } from '@/utils/cn'
  * Sinistra: ritratto. Destra: titolo, presentazione, scheda dati, discipline e contatto.
  * In fondo una fascia nera con un nastro di parole chiave in movimento.
  */
-/** Righe della scheda professionale: le etichette restano in inglese, i valori seguono la lingua. */
-function profileDetails({ profile, ui }: Content) {
-  return [
-    {
-      label: 'Based in',
-      value: `${profile.location.city}, ${profile.location.country}${profile.remote ? ` · ${ui.remote}` : ''}`,
-    },
-    { label: 'Services', value: profile.services.join(', ') },
-    { label: 'Available for', value: profile.availability.join(ui.and) },
-    { label: 'Languages', value: profile.languages.map((l) => l.name).join(', ') },
-  ]
-}
-
 export function Intro() {
-  const content = useContent()
-  const { contact, intro, portrait } = content
+  const { contact, intro, portrait } = useContent()
 
   return (
     <section id="about" className="bg-paper pt-section" aria-labelledby="about-title">
@@ -85,18 +71,6 @@ export function Intro() {
                   </li>
                 ))}
               </ul>
-            </FadeIn>
-
-            {/* Scheda professionale: dove, cosa, per chi e in che lingue */}
-            <FadeIn delay={0.3} className="mt-12 md:mt-14">
-              <dl className="grid border-t border-ink sm:grid-cols-2 sm:gap-x-6">
-                {profileDetails(content).map((detail) => (
-                  <div key={detail.label} className="border-b border-grey-200 py-3">
-                    <dt className="label text-grey-500">{detail.label}</dt>
-                    <dd className="mt-1 font-medium">{detail.value}</dd>
-                  </div>
-                ))}
-              </dl>
             </FadeIn>
 
             <FadeIn

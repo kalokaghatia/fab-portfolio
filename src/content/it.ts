@@ -30,8 +30,6 @@ export const italian = {
     openJournal: 'Apri il Japan Journal',
     aboutProject: 'Il progetto',
     journey: 'Itinerario',
-    remote: 'Da remoto',
-    and: ' e ',
     followOnInstagram: (handle) => `Segui ${handle} su Instagram`,
     nextProject: (title) => `Prossimo progetto: ${title}`,
   } satisfies Ui,
